@@ -1,0 +1,13 @@
+{
+  "name": "2t-engine-optimizer-pro",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Static two-stroke engine geometry and timing analysis tool",
+  "scripts": {
+    "test": "node tests/core.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

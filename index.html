@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>2T Engine Optimizer Pro</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">2T</div><div><strong>ENGINE OPTIMIZER <span>PRO</span></strong><small>Two-stroke development environment · v1.0.0</small></div></div>
+  <div class="top-actions"><span id="saveState" class="muted">Local project</span><button id="newProject" class="ghost">New</button><button id="saveProject" class="ghost">Save</button><button id="exportJson" class="ghost">Export JSON</button><button id="importJson" class="primary">Import project</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+</header>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="side-label">WORKSPACE</div>
+  <button class="nav active" data-tab="overview">◫ <span>Overview</span></button>
+  <button class="nav" data-tab="engine">⚙ <span>Engine setup</span></button>
+  <button class="nav" data-tab="cylinder">▥ <span>Cylinder geometry</span></button>
+  <button class="nav" data-tab="timing">◷ <span>Port timing</span></button>
+  <button class="nav" data-tab="area">∫ <span>Time-area</span></button>
+  <button class="nav" data-tab="compression">↕ <span>Compression & squish</span></button>
+  <button class="nav" data-tab="exhaust">⌁ <span>Expansion chamber</span></button>
+  <button class="nav" data-tab="optimize">✣ <span>Optimization</span></button>
+  <button class="nav" data-tab="portmap">▤ <span>2D portmap</span></button>
+  <button class="nav" data-tab="reports">⇩ <span>Reports & exports</span></button>
+  <div class="side-foot"><span class="dot"></span> Calculations run locally<br><small>No server · no account · no telemetry</small></div>
+</aside>
+<main id="main">
+<section class="tab active" id="tab-overview">
+  <div class="page-head"><div><div class="eyebrow">PROJECT WORKSPACE</div><h1>Engine overview</h1><p>Deterministic geometry and kinematics, transparent assumptions, traceable engineering estimates.</p></div><div class="pill">MODEL STATUS · V1 BASELINE</div></div>
+  <div class="grid four" id="kpis"></div>
+  <div class="grid two">
+    <article class="panel"><div class="panel-head"><h2>Calculation status</h2><span class="tag green">Live</span></div><div id="statusList" class="status-list"></div></article>
+    <article class="panel"><div class="panel-head"><h2>Engineering boundary</h2></div><p class="callout">This release calculates slider-crank kinematics, timing, geometric area-time, blowdown, compression and portmap geometry. It does <b>not</b> claim to predict validated engine power, scavenging efficiency or complete gas dynamics.</p><p class="muted small">Modelled values are labelled. Verify all machining dimensions and clearances on the physical cylinder before manufacture or operation.</p></article>
+  </div>
+  <article class="panel"><div class="panel-head"><h2>Current engine profile</h2><button class="text-btn" data-goto="engine">Edit setup →</button></div><div id="profile" class="profile-grid"></div></article>
+  <article class="panel"><div class="panel-head"><h2>Calculation conventions</h2></div><ul class="clean"><li>Crank angle 0° = TDC; 180° = BDC; 360° = next TDC.</li><li>Port heights are measured downward from the cylinder deck at TDC.</li><li>Port duration is symmetric about BDC unless explicit opening/closing angles are supplied.</li><li>Geometric area is distinct from effective flow area. Discharge coefficients are user inputs, never hidden constants.</li><li>Trapped compression uses the actual slider-crank piston position at exhaust-port closure.</li></ul></article>
+</section>
+<section class="tab" id="tab-engine">
+  <div class="page-head"><div><div class="eyebrow">01 / INPUTS</div><h1>Engine setup</h1><p>Define the engine envelope and intended operating range.</p></div></div>
+  <article class="panel"><h2>Engine dimensions</h2><div class="form-grid">
+    <label>Bore <input data-bind="engine.bore" type="number" step=".01"></label><label>Stroke <input data-bind="engine.stroke" type="number" step=".01"></label><label>Connecting rod length <input data-bind="engine.rod" type="number" step=".1"></label><label>Piston diameter <input data-bind="engine.piston" type="number" step=".01"></label>
+    <label>Piston pin diameter <input data-bind="engine.pin" type="number" step=".1"></label><label>Cylinders <input data-bind="engine.cylinders" type="number" step="1"></label><label>Desired power RPM <input data-bind="engine.targetRpm" type="number" step="100"></label><label>Minimum RPM <input data-bind="engine.minRpm" type="number" step="100"></label><label>Maximum RPM <input data-bind="engine.maxRpm" type="number" step="100"></label>
+    <label>Fuel <select data-bind="engine.fuel"><option>Unleaded gasoline</option><option>Race gasoline</option><option>Ethanol blend</option><option>Other / specified</option></select></label>
+    <label>Application <select data-bind="engine.application"><option>Road / broad powerband</option><option>Enduro / trail</option><option>Motocross</option><option>Road racing</option><option>Stationary / utility</option><option>Custom</option></select></label>
+    <label>Intake type <select data-bind="engine.intake"><option>Piston port</option><option>Reed valve</option><option>Rotary valve</option></select></label>
+    <label>Reed petal stiffness (optional) <input data-bind="engine.reedStiffness" type="number" step=".1" placeholder="Not a flow model"></label>
+    <label>Rotary opening (° ATDC) <input data-bind="engine.rotaryOpen" type="number" step="1"></label><label>Rotary closing (° ATDC) <input data-bind="engine.rotaryClose" type="number" step="1"></label>
+  </div><div id="displacementCheck" class="result-strip"></div></article>
+  <article class="panel"><h2>Project mode</h2><div class="form-grid"><label>Design mode <select data-bind="mode"><option value="new">New cylinder</option><option value="existing">Existing cylinder</option></select></label><label>Optimization objective <select data-bind="objective"><option value="balanced">Balanced usable power / torque</option><option value="peak">Peak target-RPM emphasis</option><option value="torque">Torque / low-mid emphasis</option><option value="band">Broad operating band</option></select></label><label>Project name <input data-bind="name" type="text"></label></div></article>
+</section>
+<section class="tab" id="tab-cylinder">
+ <div class="page-head"><div><div class="eyebrow">02 / GEOMETRY</div><h1>Cylinder configuration</h1><p>Define ports individually. Port top edge is measured from the deck; dimensions are nominal geometry.</p></div><button id="addPort" class="primary">+ Add port</button></div>
+ <article class="panel"><div class="panel-head"><h2>Port inventory</h2><span class="muted small">Shape and flow coefficient are explicit inputs</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Shape</th><th>Top height mm</th><th>Height mm</th><th>Width mm</th><th>Count</th><th>Cd</th><th>Angle° around bore</th><th>Bridge mm</th><th></th></tr></thead><tbody id="portRows"></tbody></table></div><div class="muted small">For ports with a bridge or split windows, model each window separately and enter the actual window width. Bridge thickness is checked as a user-defined constraint.</div></article>
+ <article class="panel"><h2>Construction limits (user supplied)</h2><div class="form-grid"><label>Minimum bridge thickness (mm) <input data-bind="limits.bridge" type="number" step=".1"></label><label>Minimum inter-port land (mm) <input data-bind="limits.land" type="number" step=".1"></label><label>Maximum exhaust chord / bore (%) <input data-bind="limits.exhaustRatio" type="number" step="1"></label><label>Minimum wall thickness (mm) <input data-bind="limits.wall" type="number" step=".1"></label></div><p class="muted small">These are project constraints, not universal safety limits. The application cannot infer liner support, casting thickness, thermal distortion or material strength from bore alone.</p></article>
+ <article class="panel"><h2>Geometry checks</h2><div id="geometryChecks"></div></article>
+</section>
+<section class="tab" id="tab-timing">
+ <div class="page-head"><div><div class="eyebrow">03 / CRANK ANGLE</div><h1>Port timing analyzer</h1><p>Exact slider-crank position determines when each deck-referenced port edge is uncovered.</p></div></div>
+ <div class="grid two"><article class="panel"><h2>Port events</h2><div id="timingTable"></div></article><article class="panel"><h2>Timing diagram</h2><canvas id="timingChart" height="250"></canvas><div class="legend"><span>Exhaust</span><span>Transfers</span><span>Boost / intake</span></div></article></div>
+ <article class="panel"><h2>Piston motion</h2><canvas id="pistonChart" height="230"></canvas><div id="pistonReadout" class="result-strip"></div></article>
+</section>
+<section class="tab" id="tab-area">
+ <div class="page-head"><div><div class="eyebrow">04 / FLOW CAPACITY</div><h1>Time-area analyzer</h1><p>Integrates exposed port area over crank angle. Effective area applies only the entered discharge coefficient.</p></div></div>
+ <div class="grid two"><article class="panel"><h2>Time-area results</h2><div id="areaTable"></div></article><article class="panel"><h2>Open area vs crank angle</h2><canvas id="areaChart" height="250"></canvas></article></div>
+ <article class="panel"><h2>Time-area vs RPM</h2><canvas id="areaRpmChart" height="230"></canvas><p class="muted small">Specific time-area convention: ∫A dθ / (6·RPM·Vd) expressed as mm²·s/cm³ after unit conversion. Both total open-area integral (mm²·deg) and time integral (mm²·s) are also reported to avoid ambiguous conventions.</p></article>
+</section>
+<section class="tab" id="tab-compression">
+ <div class="page-head"><div><div class="eyebrow">05 / COMBUSTION GEOMETRY</div><h1>Compression & squish</h1><p>Geometric, measured and trapped compression are reported separately.</p></div></div>
+ <div class="grid two"><article class="panel"><h2>Compression inputs</h2><div class="form-grid"><label>Measured clearance volume (cc) <input data-bind="combustion.measuredCc" type="number" step=".01"></label><label>Use measured volume <select data-bind="combustion.useMeasured"><option value="true">Yes</option><option value="false">No</option></select></label><label>Deck clearance (mm) <input data-bind="combustion.deck" type="number" step=".01"></label><label>Head chamber diameter (mm) <input data-bind="combustion.chamberDia" type="number" step=".1"></label><label>Squish band width (mm) <input data-bind="combustion.squishWidth" type="number" step=".1"></label><label>Squish clearance (mm) <input data-bind="combustion.squishClearance" type="number" step=".01"></label><label>Head shape <select data-bind="combustion.headShape"><option>Flat</option><option>Dome</option><option>Hemispherical</option><option>Custom measured</option></select></label></div></article><article class="panel"><h2>Calculated results</h2><div id="compressionResults"></div></article></div>
+ <article class="panel"><h2>Definitions and warnings</h2><div id="compressionWarnings"></div></article>
+</section>
+<section class="tab" id="tab-exhaust">
+ <div class="page-head"><div><div class="eyebrow">06 / WAVE TUNING</div><h1>Expansion chamber</h1><p>First-order wave travel estimate with explicit gas temperature and sound-speed assumptions.</p></div></div>
+ <div class="grid two"><article class="panel"><h2>Exhaust inputs</h2><div class="form-grid"><label>Gas temperature (°C) <input data-bind="exhaust.tempC" type="number" step="5"></label><label>Effective wave speed (m/s) <input data-bind="exhaust.waveSpeed" type="number" step="1"></label><label>Header length (mm) <input data-bind="exhaust.header" type="number" step="1"></label><label>Header ID (mm) <input data-bind="exhaust.headerDia" type="number" step=".1"></label><label>Diffuser length (mm) <input data-bind="exhaust.diffuser" type="number" step="1"></label><label>Diffuser outlet dia (mm) <input data-bind="exhaust.diffuserOut" type="number" step=".1"></label><label>Belly length (mm) <input data-bind="exhaust.belly" type="number" step="1"></label><label>Belly diameter (mm) <input data-bind="exhaust.bellyDia" type="number" step=".1"></label><label>Baffle length (mm) <input data-bind="exhaust.baffle" type="number" step="1"></label><label>Stinger ID (mm) <input data-bind="exhaust.stingerDia" type="number" step=".1"></label><label>Stinger length (mm) <input data-bind="exhaust.stingerLen" type="number" step="1"></label></div></article><article class="panel"><h2>First-order tuning estimate</h2><div id="exhaustResults"></div><p class="callout">This is not a full unsteady 1-D gas-dynamics solver. It does not resolve temperature gradients, wave attenuation, changing gas composition, port blowdown history, cone reflection coefficients or stinger heat balance.</p></article></div>
+</section>
+<section class="tab" id="tab-optimize">
+ <div class="page-head"><div><div class="eyebrow">07 / SEARCH</div><h1>Optimization engine</h1><p>Constrained parameter sweep. Candidate scores are geometric proxies, not predicted horsepower.</p></div><button id="runOptimization" class="primary">Run 10+ candidates</button></div>
+ <article class="panel"><div class="form-grid"><label>Candidate count <input id="candidateCount" type="number" min="10" max="200" value="40"></label><label>Exhaust height search ± mm <input id="searchEx" type="number" min="0.2" max="5" step=".1" value="1.5"></label><label>Transfer height search ± mm <input id="searchTr" type="number" min="0.2" max="5" step=".1" value="1"></label><label>Exhaust width scale ± % <input id="searchWidth" type="number" min="1" max="20" value="8"></label></div><div id="optimizationSummary" class="result-strip">No search run yet.</div></article>
+ <article class="panel"><h2>Candidate ranking</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Ex top mm</th><th>Transfer top mm</th><th>Ex width mm</th><th>Ex duration°</th><th>Transfer duration°</th><th>Blowdown°</th><th>Score</th><th>Constraint status</th></tr></thead><tbody id="candidateRows"></tbody></table></div><p class="muted small">The score rewards a user-selected timing window, transfer/exhaust separation, and area-time proxies. It is not a combustion or scavenging prediction. Every candidate stores its parameter set in the exported project JSON.</p></article>
+</section>
+<section class="tab" id="tab-portmap">
+ <div class="page-head"><div><div class="eyebrow">08 / MANUFACTURING GEOMETRY</div><h1>2D developed portmap</h1><p>Unwrapped cylinder surface. SVG coordinates use physical millimetres and preserve geometry in print.</p></div><div class="actions"><button id="downloadSvg" class="ghost">Download SVG</button><button id="printMap" class="primary">Print / Save PDF 1:1</button></div></div>
+ <article class="panel"><div class="map-meta" id="mapMeta"></div><div id="portmapCanvas" class="portmap"></div><p class="callout">For 1:1 output, print at 100% / Actual size; disable “Fit to page”. Confirm the 50 × 50 mm control square with a physical ruler after printing. PDF page scaling and printer mechanics are outside this browser's control.</p></article>
+</section>
+<section class="tab" id="tab-reports">
+ <div class="page-head"><div><div class="eyebrow">09 / DELIVERABLES</div><h1>Technical reports & exports</h1><p>Export calculation inputs, results and geometry with traceable definitions.</p></div></div>
+ <div class="grid two"><article class="panel"><h2>Technical report</h2><p>Generate a print-ready report containing engine inputs, port events, time-area, compression, exhaust estimate, optimization and warnings.</p><button id="printReport" class="primary">Generate report / PDF</button></article><article class="panel"><h2>Excel calculator</h2><p>Download the companion workbook with editable input cells and transparent formulas for core geometry, timing, compression and time-area.</p><a class="button primary" href="2T-Engine-Optimizer-Calculator.xlsx" download>Download XLSX calculator</a></article></div>
+ <article class="panel"><h2>Validation & limitations</h2><div id="validationReport"></div></article>
+ <article class="panel"><h2>Engineering report preview</h2><div id="reportPreview"></div></article>
+</section>
+</main></div>
+<script type="module" src="src/app.js"></script>
+</body></html>
