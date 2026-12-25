@@ -1,0 +1,93 @@
+{
+  "name": "Example 54 \u00d7 54 mm single-cylinder project",
+  "mode": "existing",
+  "objective": "balanced",
+  "cylinderHeight": 70,
+  "engine": {
+    "bore": 54,
+    "stroke": 54,
+    "rod": 110,
+    "piston": 53.95,
+    "pin": 12,
+    "cylinders": 1,
+    "targetRpm": 9500,
+    "minRpm": 5000,
+    "maxRpm": 11000,
+    "fuel": "Unleaded gasoline",
+    "application": "Enduro / trail",
+    "intake": "Reed valve",
+    "reedStiffness": 0,
+    "rotaryOpen": 0,
+    "rotaryClose": 0,
+    "displacementTarget": 123.7
+  },
+  "ports": [
+    {
+      "id": "ex1",
+      "name": "Exhaust main",
+      "type": "Exhaust",
+      "shape": "Rounded rectangle",
+      "top": 24,
+      "height": 18,
+      "width": 25,
+      "count": 1,
+      "cd": 0.75,
+      "angle": 0,
+      "bridge": 0
+    },
+    {
+      "id": "tr1",
+      "name": "Transfer main L/R",
+      "type": "Transfer",
+      "shape": "Rounded rectangle",
+      "top": 32,
+      "height": 12,
+      "width": 9,
+      "count": 2,
+      "cd": 0.65,
+      "angle": 125
+    },
+    {
+      "id": "bo1",
+      "name": "Boost",
+      "type": "Boost",
+      "shape": "Oval",
+      "top": 34,
+      "height": 10,
+      "width": 7,
+      "count": 1,
+      "cd": 0.62,
+      "angle": 180
+    }
+  ],
+  "combustion": {
+    "measuredCc": 0,
+    "useMeasured": false,
+    "chamberCc": 12,
+    "deck": 0.5,
+    "chamberDia": 42,
+    "squishWidth": 5,
+    "squishClearance": 0.9,
+    "headShape": "Dome"
+  },
+  "exhaust": {
+    "tempC": 650,
+    "waveSpeed": 520,
+    "header": 120,
+    "headerDia": 28,
+    "diffuser": 180,
+    "diffuserOut": 78,
+    "belly": 110,
+    "bellyDia": 78,
+    "baffle": 160,
+    "stingerDia": 18,
+    "stingerLen": 220
+  },
+  "limits": {
+    "bridge": 5,
+    "land": 2,
+    "exhaustRatio": 65,
+    "wall": 2
+  },
+  "candidates": []
+}
